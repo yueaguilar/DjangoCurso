@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% block title %}{% if is_edit %}Editar tarea{% else %}Nueva tarea{% endif %} · Pliego{% endblock %}
+{% block content %}
+<div class="page-wrap form-page">
+    <a class="back-link" href="{% url 'dashboard' %}"><span aria-hidden="true">←</span> Volver a mis tareas</a>
+    <header class="form-header">
+        <p class="eyebrow">{% if is_edit %}AJUSTA LOS DETALLES{% else %}HAZ ESPACIO PARA LO IMPORTANTE{% endif %}</p>
+        <h1>{% if is_edit %}Editar tarea{% else %}Nueva tarea{% endif %}<span class="heading-period">.</span></h1>
+        <p class="page-subtitle">{% if is_edit %}Actualiza la información cuando lo necesites.{% else %}Anota el siguiente paso y sigue adelante.{% endif %}</p>
+    </header>
+    <form method="post" class="task-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="field field-wide">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }} <span class="required-mark">*</span></label>
+            {{ form.title }}
+            {% for error in form.title.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="field field-wide">
+            <label for="{{ form.description.id_for_label }}">{{ form.description.label }} <span class="optional-mark">OPCIONAL</span></label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="form-grid">
+            <div class="field">
+                <label for="{{ form.priority.id_for_label }}">{{ form.priority.label }}</label>
+                {{ form.priority }}
+                {% for error in form.priority.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field">
+                <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+                {{ form.status }}
+                {% for error in form.status.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field field-wide">
+                <label for="{{ form.due_date.id_for_label }}">{{ form.due_date.label }} <span class="optional-mark">OPCIONAL</span></label>
+                {{ form.due_date }}
+                {% for error in form.due_date.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="button button-quiet" href="{% url 'dashboard' %}">Cancelar</a>
+            <button class="button button-dark" type="submit">{% if is_edit %}Guardar cambios{% else %}Crear tarea{% endif %}<span aria-hidden="true">→</span></button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#20201f">
+    <title>{% block title %}Pliego · Organizador{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="wordmark" href="{% url 'dashboard' %}" aria-label="Pliego, inicio">
+                <span class="brand-mark" aria-hidden="true">P</span>
+                <span>pliego<span class="wordmark-period">.</span></span>
+            </a>
+            <div class="sidebar-label">TABLERO COMPARTIDO</div>
+            <nav class="primary-nav" aria-label="Navegación principal">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}">
+                    <span class="nav-icon" aria-hidden="true">▤</span> Mis tareas
+                </a>
+                <a class="nav-link" href="{% url 'task_create' %}">
+                    <span class="nav-icon nav-plus" aria-hidden="true">＋</span> Crear tarea
+                </a>
+            </nav>
+            <div class="sidebar-note">Un espacio común para organizar el trabajo.</div>
+        </aside>
+        <main class="main-area">
+            {% if messages %}
+                <div class="message-stack" aria-live="polite">
+                    {% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

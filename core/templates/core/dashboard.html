@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+{% block title %}Mis tareas · Pliego{% endblock %}
+{% block content %}
+<div class="page-wrap">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">TU ESPACIO DE TRABAJO</p>
+            <h1>Mis tareas<span class="heading-period">.</span></h1>
+            <p class="page-subtitle">Un paso a la vez. Todo en su sitio.</p>
+        </div>
+        <a class="button button-dark" href="{% url 'task_create' %}"><span class="button-symbol" aria-hidden="true">＋</span> Nueva tarea</a>
+    </header>
+
+    <section class="overview" aria-label="Resumen de tareas">
+        <div class="overview-intro"><span class="overview-kicker">VISTA GENERAL</span><span class="overview-line"></span></div>
+        <div class="stat-grid">
+            <div class="stat-item"><span class="stat-label">En total</span><strong>{{ counts.total|default:0 }}</strong><span class="stat-note">tareas registradas</span></div>
+            <div class="stat-item"><span class="stat-label">Por hacer</span><strong>{{ counts.todo|default:0 }}</strong><span class="stat-note">pendientes de empezar</span></div>
+            <div class="stat-item"><span class="stat-label">En curso</span><strong>{{ counts.in_progress|default:0 }}</strong><span class="stat-note">en movimiento</span></div>
+            <div class="stat-item"><span class="stat-label">Completadas</span><strong>{{ counts.done|default:0 }}</strong><span class="stat-note">buen trabajo</span></div>
+        </div>
+    </section>
+
+    <section class="task-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">EL TRABAJO DE HOY</p><h2>Tu lista</h2></div>
+            <span class="task-count">{{ tasks|length }} {% if tasks|length == 1 %}tarea{% else %}tareas{% endif %}</span>
+        </div>
+        <div class="toolbar">
+            <form class="search-form" method="get" action="{% url 'dashboard' %}">
+                {% if selected_status %}<input type="hidden" name="estado" value="{{ selected_status }}">{% endif %}
+                <label class="sr-only" for="task-search">Buscar tareas</label>
+                <span class="search-icon" aria-hidden="true">⌕</span>
+                <input id="task-search" type="search" name="q" value="{{ search }}" placeholder="Buscar en tus tareas…">
+                <button class="search-submit" type="submit" aria-label="Buscar">↵</button>
+                {% if search %}<a class="clear-search" href="{% if selected_status %}?estado={{ selected_status }}{% else %}{% url 'dashboard' %}{% endif %}" aria-label="Borrar búsqueda">×</a>{% endif %}
+            </form>
+            <nav class="filter-tabs" aria-label="Filtrar por estado">
+                <a class="filter-tab {% if not selected_status %}is-selected{% endif %}" href="{% url 'dashboard' %}{% if search %}?q={{ search|urlencode }}{% endif %}">Todas</a>
+                {% for value, label in status_choices %}
+                    <a class="filter-tab {% if selected_status == value %}is-selected{% endif %}" href="?estado={{ value }}{% if search %}&q={{ search|urlencode }}{% endif %}">{{ label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+
+        {% if tasks %}
+        <div class="task-list">
+            {% for task in tasks %}
+            <article class="task-row {% if task.status == 'done' %}task-is-done{% endif %}">
+                <form method="post" action="{% url 'task_toggle' task.id %}" class="completion-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button class="completion-button {% if task.status == 'done' %}is-complete{% endif %}" type="submit" aria-label="{% if task.status == 'done' %}Marcar {{ task.title }} como pendiente{% else %}Completar {{ task.title }}{% endif %}">
+                        {% if task.status == 'done' %}<span aria-hidden="true">✓</span>{% endif %}
+                    </button>
+                </form>
+                <div class="task-main">
+                    <a class="task-title" href="{% url 'task_update' task.id %}">{{ task.title }}</a>
+                    {% if task.description %}<p class="task-description">{{ task.description|truncatechars:105 }}</p>{% endif %}
+                    <div class="task-meta">
+                        <span class="status-badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+                        <span class="priority-label priority-{{ task.priority }}"><span class="priority-dot"></span>{{ task.get_priority_display }} prioridad</span>
+                        {% if task.due_date %}<span class="due-date">Fecha límite · {{ task.due_date|date:'d M Y' }}</span>{% endif %}
+                    </div>
+                </div>
+                <div class="task-actions">
+                    <a class="icon-button" href="{% url 'task_update' task.id %}" aria-label="Editar {{ task.title }}" title="Editar">↗</a>
+                    <form method="post" action="{% url 'task_delete' task.id %}" onsubmit="return confirm('¿Eliminar esta tarea? Esta acción no se puede deshacer.');">
+                        {% csrf_token %}
+                        <button class="icon-button delete-button" type="submit" aria-label="Eliminar {{ task.title }}" title="Eliminar">×</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-mark" aria-hidden="true">—</span>
+            {% if search or selected_status %}
+                <h3>No hay resultados</h3><p>Prueba otra búsqueda o cambia el filtro.</p>
+                <a class="text-link" href="{% url 'dashboard' %}">Ver todas las tareas <span aria-hidden="true">→</span></a>
+            {% else %}
+                <h3>Un comienzo despejado.</h3><p>Añade tu primera tarea y empieza a ordenar tus ideas.</p>
+                <a class="text-link" href="{% url 'task_create' %}">Crear primera tarea <span aria-hidden="true">→</span></a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+    <footer class="page-footer"><span>PLIEGO / ORGANIZACIÓN PERSONAL</span><span>MENOS RUIDO. MÁS AVANCE.</span></footer>
+</div>
+{% endblock %}
